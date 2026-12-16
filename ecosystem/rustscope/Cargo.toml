@@ -1,0 +1,7 @@
+[package]
+name = "nabux-rustscope"
+version = "0.1.0-alpha.1"
+edition = "2021"
+license = "MIT"
+publish = false
+description = "Bounded local request telemetry and latency summaries."

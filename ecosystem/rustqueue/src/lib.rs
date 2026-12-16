@@ -1,0 +1,5 @@
+use std::collections::VecDeque;
+#[derive(Debug,PartialEq,Eq)]pub struct Job<T>{pub payload:T,pub attempts:u32}
+pub struct Queue<T>{ready:VecDeque<Job<T>>,dead:Vec<Job<T>>,max_attempts:u32}
+impl<T> Queue<T>{pub fn new(max_attempts:u32)->Self{Self{ready:VecDeque::new(),dead:Vec::new(),max_attempts:max_attempts.max(1)}}pub fn push(&mut self,payload:T){self.ready.push_back(Job{payload,attempts:0});}pub fn run_one(&mut self,mut handler:impl FnMut(&T)->Result<(),()>)->bool{let Some(mut job)=self.ready.pop_front()else{return false};job.attempts+=1;if handler(&job.payload).is_err(){if job.attempts>=self.max_attempts{self.dead.push(job)}else{self.ready.push_back(job)}}true}pub fn pending(&self)->usize{self.ready.len()}pub fn dead(&self)->&[Job<T>]{&self.dead}}
+#[cfg(test)]mod tests{use super::*;#[test]fn retries(){let mut q=Queue::new(2);q.push(7);q.run_one(|_|Err(()));assert_eq!(q.pending(),1);q.run_one(|_|Err(()));assert_eq!(q.dead()[0].attempts,2);}#[test]fn success(){let mut q=Queue::new(3);q.push(1);assert!(q.run_one(|_|Ok(())));assert!(!q.run_one(|_|Ok(())));assert!(q.dead().is_empty());}}

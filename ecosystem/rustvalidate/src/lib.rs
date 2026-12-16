@@ -1,0 +1,3 @@
+#[derive(Debug,Clone,Copy)]pub enum Rule {Required,MinChars(usize),MaxChars(usize),Integer}
+pub fn validate(value:&str,rules:&[Rule])->Vec<&'static str>{rules.iter().filter_map(|r|match r{Rule::Required if value.trim().is_empty()=>Some("required"),Rule::MinChars(n) if value.chars().count()<*n=>Some("too_short"),Rule::MaxChars(n) if value.chars().count()>*n=>Some("too_long"),Rule::Integer if value.parse::<i64>().is_err()=>Some("invalid_integer"),_=>None}).collect()}
+#[cfg(test)]mod tests{use super::*;#[test]fn unicode(){assert!(validate("عمان",&[Rule::MinChars(4),Rule::MaxChars(4)]).is_empty());}#[test]fn errors(){assert_eq!(validate("",&[Rule::Required,Rule::Integer]),vec!["required","invalid_integer"]);}}

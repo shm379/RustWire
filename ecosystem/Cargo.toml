@@ -1,0 +1,3 @@
+[workspace]
+resolver = "2"
+members = ["rustblade", "rustvalidate", "rustpulse", "rustqueue", "rustflow", "rustschedule", "rustgate", "rustscout", "rustscope", "rustcache"]

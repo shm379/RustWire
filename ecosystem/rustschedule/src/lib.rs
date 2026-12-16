@@ -1,0 +1,3 @@
+#[derive(Debug,Clone)]pub struct Schedule{interval:u64,next:u64}
+impl Schedule{pub fn new(start:u64,interval:u64)->Option<Self>{if interval==0{None}else{Some(Self{interval,next:start})}}pub fn next_due(&self)->u64{self.next}pub fn take_due(&mut self,now:u64)->Option<u64>{if now<self.next{return None;}let due=self.next;let steps=(now-due)/self.interval;self.next=due.checked_add(steps.checked_add(1)?.checked_mul(self.interval)?)?;Some(due)}}
+#[cfg(test)]mod tests{use super::*;#[test]fn catch_up(){let mut s=Schedule::new(10,5).unwrap();assert_eq!(s.take_due(8),None);assert_eq!(s.take_due(22),Some(10));assert_eq!(s.next_due(),25);}#[test]fn invalid(){assert!(Schedule::new(0,0).is_none());}}

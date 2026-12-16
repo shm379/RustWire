@@ -1,0 +1,7 @@
+[package]
+name = "nabux-rustgate"
+version = "0.1.0-alpha.1"
+edition = "2021"
+license = "MIT"
+publish = false
+description = "Default-deny role and tenant policy primitives."

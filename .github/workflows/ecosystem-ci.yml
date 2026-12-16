@@ -1,0 +1,20 @@
+name: Rust Ecosystem Lab CI
+on:
+  push:
+    branches: [ecosystem-lab]
+    paths: ['ecosystem/**', '.github/workflows/ecosystem-ci.yml']
+  pull_request:
+    paths: ['ecosystem/**', '.github/workflows/ecosystem-ci.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ecosystem
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test --workspace
+      - run: cargo check --workspace

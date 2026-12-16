@@ -1,0 +1,4 @@
+#[derive(Debug,Clone,PartialEq,Eq)]pub enum State{Pending,Running,Waiting,Completed,Failed}
+#[derive(Debug,Clone,Copy)]pub enum Event{Start,Pause,Resume,Complete,Fail}
+pub fn transition(state:&State,event:Event)->Result<State,&'static str>{use Event::*;use State::*;match(state,event){(Pending,Start)=>Ok(Running),(Running,Pause)=>Ok(Waiting),(Waiting,Resume)=>Ok(Running),(Running,Complete)=>Ok(Completed),(Running|Waiting,Fail)=>Ok(Failed),_=>Err("invalid transition")}}
+#[cfg(test)]mod tests{use super::*;#[test]fn happy(){let s=transition(&State::Pending,Event::Start).unwrap();let s=transition(&s,Event::Pause).unwrap();let s=transition(&s,Event::Resume).unwrap();assert_eq!(transition(&s,Event::Complete).unwrap(),State::Completed);}#[test]fn terminal(){assert!(transition(&State::Completed,Event::Start).is_err());}}

@@ -1,0 +1,7 @@
+[package]
+name = "nabux-rustscout"
+version = "0.1.0-alpha.1"
+edition = "2021"
+license = "MIT"
+publish = false
+description = "Small deterministic in-memory text search index."

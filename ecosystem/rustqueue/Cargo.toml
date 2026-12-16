@@ -1,0 +1,7 @@
+[package]
+name = "nabux-rustqueue"
+version = "0.1.0-alpha.1"
+edition = "2021"
+license = "MIT"
+publish = false
+description = "In-memory job queue with bounded retries and dead letters."

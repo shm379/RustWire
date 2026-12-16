@@ -1,0 +1,5 @@
+use std::collections::{BTreeMap,BTreeSet};
+#[derive(Default)]pub struct Index{docs:BTreeMap<String,BTreeSet<String>>}
+fn terms(text:&str)->BTreeSet<String>{text.split(|c:char|!c.is_alphanumeric()).filter(|s|!s.is_empty()).map(str::to_lowercase).collect()}
+impl Index{pub fn upsert(&mut self,id:&str,text:&str){self.docs.insert(id.into(),terms(text));}pub fn remove(&mut self,id:&str){self.docs.remove(id);}pub fn search(&self,q:&str,limit:usize)->Vec<(String,usize)>{let query=terms(q);if query.is_empty(){return vec![];}let mut hits:Vec<_>=self.docs.iter().filter_map(|(id,t)|{let score=t.intersection(&query).count();(score>0).then(||(id.clone(),score))}).collect();hits.sort_by(|a,b|b.1.cmp(&a.1).then(a.0.cmp(&b.0)));hits.truncate(limit);hits}}
+#[cfg(test)]mod tests{use super::*;#[test]fn ranks(){let mut i=Index::default();i.upsert("a","rust web");i.upsert("b","rust");assert_eq!(i.search("Rust web",2),vec![("a".into(),2),("b".into(),1)]);}#[test]fn replace(){let mut i=Index::default();i.upsert("a","old");i.upsert("a","new");assert!(i.search("old",5).is_empty());}}

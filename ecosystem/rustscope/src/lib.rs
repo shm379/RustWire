@@ -1,0 +1,5 @@
+use std::collections::VecDeque;
+#[derive(Clone,Debug)]pub struct Sample{pub millis:u64,pub status:u16}
+pub struct Scope{samples:VecDeque<Sample>,capacity:usize}
+impl Scope{pub fn new(capacity:usize)->Self{Self{samples:VecDeque::new(),capacity:capacity.max(1)}}pub fn record(&mut self,s:Sample){if self.samples.len()==self.capacity{self.samples.pop_front();}self.samples.push_back(s);}pub fn percentile(&self,p:u8)->Option<u64>{if self.samples.is_empty()||p==0||p>100{return None;}let mut v:Vec<_>=self.samples.iter().map(|s|s.millis).collect();v.sort_unstable();let idx=((v.len() as u128*p as u128+99)/100-1)as usize;Some(v[idx])}pub fn server_errors(&self)->usize{self.samples.iter().filter(|s|(500..600).contains(&s.status)).count()}}
+#[cfg(test)]mod tests{use super::*;#[test]fn bounded(){let mut s=Scope::new(2);for n in [10,20,30]{s.record(Sample{millis:n,status:200});}assert_eq!(s.percentile(50),Some(20));assert_eq!(s.percentile(95),Some(30));}#[test]fn errors(){let mut s=Scope::new(2);s.record(Sample{millis:5,status:503});assert_eq!(s.server_errors(),1);assert_eq!(s.percentile(0),None);}}

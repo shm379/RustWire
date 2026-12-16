@@ -1,0 +1,7 @@
+[package]
+name = "nabux-rustschedule"
+version = "0.1.0-alpha.1"
+edition = "2021"
+license = "MIT"
+publish = false
+description = "Deterministic interval scheduling primitives."
